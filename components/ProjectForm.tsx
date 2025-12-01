@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import React, { useState, useEffect } from 'react';
+import { useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeft, Save, Plus, X, Info } from 'lucide-react';
 import { ProjectStatus, StrategicObjective, Project } from '../types';
 import { useProjects } from '../context/ProjectContext';
@@ -7,7 +7,8 @@ import { STRATEGIC_OBJECTIVES_DETAILS } from '../constants';
 
 const ProjectForm: React.FC = () => {
   const navigate = useNavigate();
-  const { addProject } = useProjects();
+  const { id } = useParams<{ id: string }>();
+  const { addProject, getProject, updateProject } = useProjects();
   
   const [formData, setFormData] = useState<Partial<Project>>({
     name: '',
@@ -24,6 +25,18 @@ const ProjectForm: React.FC = () => {
 
   const [riskInput, setRiskInput] = useState('');
   const [kpiInput, setKpiInput] = useState('');
+
+  // Load project data if editing
+  useEffect(() => {
+    if (id) {
+      const existingProject = getProject(id);
+      if (existingProject) {
+        setFormData(existingProject);
+      } else {
+        navigate('/projects'); // Redirect if ID not found
+      }
+    }
+  }, [id, getProject, navigate]);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
     const { name, value } = e.target;
@@ -51,14 +64,21 @@ const ProjectForm: React.FC = () => {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    const newProject: Project = {
-      ...formData as Project,
-      id: Date.now().toString(),
-      startDate: formData.startDate || new Date().toISOString().split('T')[0],
-      endDate: formData.endDate || new Date(new Date().setFullYear(new Date().getFullYear() + 1)).toISOString().split('T')[0],
-    };
     
-    addProject(newProject);
+    if (id) {
+      // Update existing
+      updateProject(formData as Project);
+    } else {
+      // Create new
+      const newProject: Project = {
+        ...formData as Project,
+        id: Date.now().toString(),
+        startDate: formData.startDate || new Date().toISOString().split('T')[0],
+        endDate: formData.endDate || new Date(new Date().setFullYear(new Date().getFullYear() + 1)).toISOString().split('T')[0],
+      };
+      addProject(newProject);
+    }
+    
     navigate('/projects');
   };
 
@@ -69,8 +89,8 @@ const ProjectForm: React.FC = () => {
           <ArrowLeft size={24} />
         </button>
         <div>
-          <h1 className="text-2xl font-bold text-slate-800">Nuevo Proyecto</h1>
-          <p className="text-slate-500">Registrar iniciativa de Transformación Digital</p>
+          <h1 className="text-2xl font-bold text-slate-800">{id ? 'Editar Proyecto' : 'Nuevo Proyecto'}</h1>
+          <p className="text-slate-500">{id ? 'Actualizar información del proyecto' : 'Registrar iniciativa de Transformación Digital'}</p>
         </div>
       </div>
 
@@ -154,8 +174,23 @@ const ProjectForm: React.FC = () => {
               </div>
             </div>
 
+             <div>
+              <label className="block text-sm font-medium text-slate-700 mb-1">Gastado (S/.)</label>
+              <div className="relative">
+                <span className="absolute left-3 top-2 text-slate-400">$</span>
+                <input 
+                  type="number" 
+                  name="spent"
+                  value={formData.spent}
+                  onChange={handleChange}
+                  min="0"
+                  className="w-full pl-8 pr-4 py-2 rounded-lg border border-slate-200 focus:outline-none focus:ring-2 focus:ring-cyan-500"
+                />
+              </div>
+            </div>
+
             <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1">Estado Inicial</label>
+              <label className="block text-sm font-medium text-slate-700 mb-1">Estado Actual</label>
               <select 
                 name="status"
                 value={formData.status}
@@ -166,6 +201,19 @@ const ProjectForm: React.FC = () => {
                   <option key={status} value={status}>{status}</option>
                 ))}
               </select>
+            </div>
+
+             <div>
+              <label className="block text-sm font-medium text-slate-700 mb-1">Progreso (%)</label>
+              <input 
+                type="number" 
+                name="progress"
+                value={formData.progress}
+                onChange={handleChange}
+                min="0"
+                max="100"
+                className="w-full px-4 py-2 rounded-lg border border-slate-200 focus:outline-none focus:ring-2 focus:ring-cyan-500"
+              />
             </div>
 
             <div>
@@ -272,7 +320,7 @@ const ProjectForm: React.FC = () => {
             type="submit" 
             className="px-6 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-700 text-white font-medium shadow-sm shadow-cyan-200 flex items-center gap-2 transition-colors"
           >
-            <Save size={18} /> Guardar Proyecto
+            <Save size={18} /> {id ? 'Actualizar Proyecto' : 'Guardar Proyecto'}
           </button>
         </div>
       </form>

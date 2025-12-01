@@ -18,6 +18,7 @@ const App: React.FC = () => {
             <Route path="/" element={<Dashboard />} />
             <Route path="/projects" element={<ProjectList />} />
             <Route path="/projects/new" element={<ProjectForm />} />
+            <Route path="/projects/edit/:id" element={<ProjectForm />} />
             <Route path="/projects/:id" element={<ProjectDetail />} />
             <Route path="/prioritization" element={<ProjectPrioritization />} />
             <Route path="/tracking" element={<ProjectTracking />} />

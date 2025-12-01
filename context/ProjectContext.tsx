@@ -5,6 +5,8 @@ import { MOCK_PROJECTS } from '../constants';
 interface ProjectContextType {
   projects: Project[];
   addProject: (project: Project) => void;
+  updateProject: (project: Project) => void;
+  deleteProject: (id: string) => void;
   getProject: (id: string) => Project | undefined;
 }
 
@@ -28,16 +30,30 @@ export const ProjectProvider: React.FC<{ children: React.ReactNode }> = ({ child
     }
   }, []);
 
+  const saveToStorage = (updatedProjects: Project[]) => {
+    setProjects(updatedProjects);
+    localStorage.setItem('seda_projects_v1', JSON.stringify(updatedProjects));
+  };
+
   const addProject = (project: Project) => {
     const updated = [project, ...projects];
-    setProjects(updated);
-    localStorage.setItem('seda_projects_v1', JSON.stringify(updated));
+    saveToStorage(updated);
+  };
+
+  const updateProject = (updatedProject: Project) => {
+    const updated = projects.map(p => p.id === updatedProject.id ? updatedProject : p);
+    saveToStorage(updated);
+  };
+
+  const deleteProject = (id: string) => {
+    const updated = projects.filter(p => p.id !== id);
+    saveToStorage(updated);
   };
 
   const getProject = (id: string) => projects.find(p => p.id === id);
 
   return (
-    <ProjectContext.Provider value={{ projects, addProject, getProject }}>
+    <ProjectContext.Provider value={{ projects, addProject, updateProject, deleteProject, getProject }}>
       {children}
     </ProjectContext.Provider>
   );

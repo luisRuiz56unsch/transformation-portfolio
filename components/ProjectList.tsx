@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
-import { Search, Filter, ChevronRight, AlertCircle } from 'lucide-react';
+import { Link, useNavigate } from 'react-router-dom';
+import { Search, Filter, ChevronRight, AlertCircle, Pencil, Trash2, Eye } from 'lucide-react';
 import { ProjectStatus, StrategicObjective } from '../types';
 import { useProjects } from '../context/ProjectContext';
 
@@ -13,7 +13,8 @@ const statusColors = {
 };
 
 const ProjectList: React.FC = () => {
-  const { projects } = useProjects();
+  const { projects, deleteProject } = useProjects();
+  const navigate = useNavigate();
   const [searchTerm, setSearchTerm] = useState('');
   const [filterStatus, setFilterStatus] = useState<string>('ALL');
   const [filterObjective, setFilterObjective] = useState<string>('ALL');
@@ -25,6 +26,12 @@ const ProjectList: React.FC = () => {
     const matchesObjective = filterObjective === 'ALL' || project.objective === filterObjective;
     return matchesSearch && matchesStatus && matchesObjective;
   });
+
+  const handleDelete = (id: string, name: string) => {
+    if (window.confirm(`¿Estás seguro de que deseas eliminar el proyecto "${name}"?\nEsta acción no se puede deshacer.`)) {
+      deleteProject(id);
+    }
+  };
 
   return (
     <div className="space-y-6">
@@ -133,19 +140,29 @@ const ProjectList: React.FC = () => {
                   </div>
                 </div>
 
-                {project.risks.length > 0 && (
-                   <div className="flex items-center gap-1.5 text-amber-600 text-xs bg-amber-50 px-2 py-1 rounded-md">
-                      <AlertCircle size={14} />
-                      <span>{project.risks.length} Riesgos detectados</span>
-                   </div>
-                )}
-                
-                <Link 
-                  to={`/projects/${project.id}`}
-                  className="flex items-center gap-2 text-cyan-600 font-medium hover:text-cyan-800 transition-colors text-sm"
-                >
-                  Ver Detalles <ChevronRight size={16} />
-                </Link>
+                <div className="flex items-center gap-2">
+                  <Link 
+                    to={`/projects/${project.id}`}
+                    className="p-2 text-slate-500 hover:text-cyan-600 hover:bg-cyan-50 rounded-lg transition-colors"
+                    title="Ver Detalles"
+                  >
+                    <Eye size={18} />
+                  </Link>
+                  <button 
+                    onClick={() => navigate(`/projects/edit/${project.id}`)}
+                    className="p-2 text-slate-500 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
+                    title="Editar"
+                  >
+                    <Pencil size={18} />
+                  </button>
+                  <button 
+                    onClick={() => handleDelete(project.id, project.name)}
+                    className="p-2 text-slate-500 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors"
+                    title="Eliminar"
+                  >
+                    <Trash2 size={18} />
+                  </button>
+                </div>
               </div>
             </div>
           </div>
